@@ -1,0 +1,13 @@
+[package]
+name = "multi-async-test"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache License 2.0"
+keywords = ["async","test"]
+categories = ["asynchronous", "development-tools::testing"]
+
+[dependencies]
+macro_rules_attribute = "0.2.3"
+multi-async-test-proc-macro = {path="../multi-async-test-proc-macro"}
+smol-macros = "0.1.1"
+tokio = { version = "1.55.0", features = ["macros", "rt"] }
