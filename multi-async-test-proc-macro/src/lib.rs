@@ -35,10 +35,10 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
         &get_pollster
     ];
 
-    assert!(executors.len() != 0, "You have tried to test with every executor disabled. Perhaps you forgot to enable some?");
+    assert!(!executors.is_empty(), "You have tried to test with every executor disabled. Perhaps you forgot to enable some?");
 
     let mut funcs = Vec::with_capacity(executors.len());
-    for executor in executors.into_iter() {
+    for executor in executors.iter() {
         funcs.push(executor(input.clone()));
     }
 
