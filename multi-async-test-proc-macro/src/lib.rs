@@ -24,7 +24,7 @@ use syn::{parse_macro_input, ItemFn};
 #[proc_macro_attribute]
 pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let input = parse_macro_input!(input as ItemFn);
-    assert!(input.sig.asyncness.is_some(), "Can only test aync functions on async executors!");
+    assert!(input.sig.asyncness.is_some(), "Can only test async functions on async executors!");
 
     let executors: &[&dyn Fn(ItemFn) -> TokenStream] = &[
         #[cfg(feature = "tokio")]
