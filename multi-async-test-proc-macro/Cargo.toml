@@ -14,3 +14,7 @@ quote = "1"
 proc-macro2 = "1.0"
 syn = { version = "3.0.10", features = ["full"] }
 
+[features]
+"tokio" = []
+"smol" = []
+"pollster" = []
