@@ -7,3 +7,33 @@ async fn get_true() -> bool {
 async fn executor() {
     assert_eq!(get_true().await, true);
 }
+
+#[cfg(false)]
+#[multi_test]
+async fn never_executes() {
+    assert_eq!(get_true().await, true);
+}
+
+#[cfg(true)]
+#[multi_test]
+async fn cfg_true_top() {
+    assert!(get_true().await);
+}
+
+#[multi_test]
+#[cfg(true)]
+async fn cfg_true_bottom() {
+    assert!(get_true().await);
+}
+
+#[multi_test]
+#[ignore = "Ignore Test"]
+async fn ignored_bottom() {
+    assert!(false, "This test ought be ignored")
+}
+
+#[ignore = "Ignore Test"]
+#[multi_test]
+async fn ignored_top() {
+    assert!(false, "This test ought be ignored")
+}

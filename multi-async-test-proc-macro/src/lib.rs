@@ -1,10 +1,26 @@
+//! Internal macro implementations for multi-async-test
+#![warn(missing_docs)]
+
 extern crate proc_macro;
 use proc_macro2::TokenStream;
 
 use quote::quote;
 use syn::{parse_macro_input, ItemFn};
 
-
+/// Run the annotated async function across each executor enabled in the crate features
+/// # Example:
+/// ```
+/// # extern crate multi_async_test;
+/// use multi_async_test::multi_test;
+/// async fn get_true() -> bool {
+///     true
+/// }
+///
+/// #[multi_test]
+/// async fn executor() {
+///     assert_eq!(get_true().await, true);
+/// }
+/// ```
 #[proc_macro_attribute]
 pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let input = parse_macro_input!(input as ItemFn);
@@ -19,7 +35,7 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
         &get_pollster
     ];
 
-    assert!(executors.len() != 0, "You have tried to test with every executor disabled. Perhaps you disabled all features?");
+    assert!(executors.len() != 0, "You have tried to test with every executor disabled. Perhaps you forgot to enable some?");
 
     let mut funcs = Vec::with_capacity(executors.len());
     for executor in executors.into_iter() {

@@ -5,15 +5,19 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 keywords = ["async","test"]
 categories = ["asynchronous", "development-tools::testing"]
+description = "Automatically test your async functions across several runtimes"
+repository = "https://github.com/Roboticist01/mutli-async-test-rs"
+readme = "../README.md"
+build = "build.rs"
 
 [dependencies]
-multi-async-test-proc-macro = {path="../multi-async-test-proc-macro"}
+multi-async-test-proc-macro = {path="../multi-async-test-proc-macro", version = "0.1.0"}
 smol-macros = { version = "0.1.1", optional = true }
 macro_rules_attribute = { version = "0.2.3", optional = true }
 tokio = { version = "1.55.0", features = ["macros", "rt"], optional = true }
 pollster = { version = "1.0.3", features = ["macro"], optional = true }
 
 [features]
-tokio = ["dep:tokio"]
-smol = ["dep:smol-macros", "dep:macro_rules_attribute"]
-pollster = ["dep:pollster"]
+tokio = ["dep:tokio", "multi-async-test-proc-macro/tokio"]
+smol = ["dep:smol-macros", "dep:macro_rules_attribute", "multi-async-test-proc-macro/smol"]
+pollster = ["dep:pollster", "multi-async-test-proc-macro/pollster"]

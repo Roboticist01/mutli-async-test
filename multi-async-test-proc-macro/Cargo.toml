@@ -1,13 +1,13 @@
 [package]
 name = "multi-async-test-proc-macro"
 version = "0.1.0"
-authors = ["Roboticist01 <roboticist01@outlook.com>"]
-description = "An attribute macro to run async tests across everal executors"
+description = "Internal crate for multi-async-test, you want that instead"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [lib]
 proc-macro = true
+doctest = false  #Tests exist over at multi-async-test
 
 [dependencies]
 quote = "1"
