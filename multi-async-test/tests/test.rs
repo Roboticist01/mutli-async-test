@@ -11,7 +11,7 @@ async fn executor() {
 #[cfg(false)]
 #[multi_test]
 async fn never_executes() {
-    assert_eq!(get_true().await, true);
+    assert_eq!(get_true().await, false);
 }
 
 #[cfg(true)]

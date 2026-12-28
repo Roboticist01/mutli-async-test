@@ -43,7 +43,8 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
     }
 
     quote! {
-        #(#funcs)*
+        #(#funcs)
+        *
     }.into()
 }
 
@@ -75,7 +76,7 @@ fn get_tokio(mut func: ItemFn) -> TokenStream {
 fn get_pollster(mut func: ItemFn) -> TokenStream {
     add_suffix(&mut func, "pollster");
     quote! {
-        #[::multi_async_test::__private::pollster_test]
+        #[::multi_async_test::__private::pollster::test(crate = ::multi_async_test::__private::pollster)]
         #func
     }
 }
