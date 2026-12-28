@@ -19,7 +19,7 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
         &get_pollster
     ];
 
-    assert!(executors.len() != 0, "You have tried to tests with every executor disabled. Perhaps you disabled all features?");
+    assert!(executors.len() != 0, "You have tried to test with every executor disabled. Perhaps you disabled all features?");
 
     let mut funcs = Vec::with_capacity(executors.len());
     for executor in executors.into_iter() {
@@ -31,6 +31,7 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
     }.into()
 }
 
+#[allow(unused, reason="This function is unused when all executors are disabled")]
 fn add_suffix(func: &mut ItemFn, suffix: &str) {
     let orig_ident = &func.sig.ident;
     func.sig.ident = syn::Ident::new(&format!("{}_{}", &*orig_ident.to_string(), suffix), orig_ident.span());

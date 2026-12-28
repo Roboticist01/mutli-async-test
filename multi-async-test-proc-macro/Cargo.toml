@@ -4,7 +4,7 @@ version = "0.1.0"
 authors = ["Roboticist01 <roboticist01@outlook.com>"]
 description = "An attribute macro to run async tests across everal executors"
 edition = "2024"
-license = "MIT OR Apache License 2.0"
+license = "MIT OR Apache-2.0"
 
 [lib]
 proc-macro = true
