@@ -1,5 +1,5 @@
 error: custom attribute panicked
- --> tests/ui/executors_not_array.rs:4:1
+ --> tests/ui/all_features/executors_not_array.rs:4:1
   |
 4 | #[multi_test]
   | ^^^^^^^^^^^^^

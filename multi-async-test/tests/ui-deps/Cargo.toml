@@ -7,4 +7,10 @@ publish = false
 [dependencies]
 multi-async-test = { path = "../.." }
 
+[features]
+"tokio" = ["multi-async-test/tokio"]
+"smol" = ["multi-async-test/smol"]
+"pollster" = ["multi-async-test/pollster"]
+"all" = ["tokio", "smol", "pollster"]
+
 [workspace]

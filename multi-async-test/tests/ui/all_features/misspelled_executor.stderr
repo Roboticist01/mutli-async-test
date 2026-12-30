@@ -1,5 +1,5 @@
 error: custom attribute panicked
- --> tests/ui/misspelled_executor.rs:4:1
+ --> tests/ui/all_features/misspelled_executor.rs:4:1
   |
 4 | #[multi_test]
   | ^^^^^^^^^^^^^

@@ -1,5 +1,5 @@
 error: custom attribute panicked
- --> tests/ui/not_async.rs:3:1
+ --> tests/ui/all_features/not_async.rs:3:1
   |
 3 | #[multi_test]
   | ^^^^^^^^^^^^^

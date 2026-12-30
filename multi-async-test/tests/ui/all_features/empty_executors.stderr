@@ -1,7 +1,7 @@
 error: custom attribute panicked
- --> tests/ui/no_features.rs:3:1
+ --> tests/ui/all_features/empty_executors.rs:4:1
   |
-3 | #[multi_test]
+4 | #[multi_test]
   | ^^^^^^^^^^^^^
   |
   = help: message: You have tried to test with every executor disabled. Perhaps you forgot to enable some?

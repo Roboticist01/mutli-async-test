@@ -1,5 +1,5 @@
 error: custom attribute panicked
- --> tests/ui/executor_not_enabled.rs:4:1
+ --> tests/ui/pollster_only/executor_not_enabled.rs:4:1
   |
 4 | #[multi_test]
   | ^^^^^^^^^^^^^
