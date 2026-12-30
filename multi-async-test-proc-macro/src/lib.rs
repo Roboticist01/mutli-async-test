@@ -4,9 +4,8 @@
 extern crate proc_macro;
 
 use std::backtrace::Backtrace;
-use std::fmt::{write, Formatter};
+use std::fmt::{write, Formatter, Debug};
 use std::fmt::Display;
-use std::panic::Location;
 use proc_macro2::TokenStream;
 
 use quote::quote;
@@ -85,25 +84,27 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
     }.into()
 }
 
-#[derive(Debug)]
 struct Error{
     msg: String,
     backtrace: Backtrace,
-    loc: &'static Location<'static>
 }
 
 impl Error {
-    #[track_caller]
     pub fn from_msg(msg: String) -> Self {
         let backtrace = std::backtrace::Backtrace::capture();
-        let loc = std::panic::Location::caller();
-        Self { msg, backtrace, loc }
+        Self { msg, backtrace, }
     }
 }
 
 impl Display for Error {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write(f, format_args!("Multi-async-test-error at {}: {}\nBacktrace:\n{}",self.loc,self.msg,self.backtrace))
+        write(f, format_args!("Multi-async-test-error: {} Backtrace:\n{}", self.msg, self.backtrace))
+    }
+}
+
+impl Debug for Error {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+        <Self as Display>::fmt(self, f) //We need this for expect to use our nice printing impl above
     }
 }
 

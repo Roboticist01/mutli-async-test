@@ -23,7 +23,7 @@ fn config(dir: &str, features: &[&str], args: &Args) -> Config {
     for var in ["RUST_BACKTRACE", "RUST_LIB_BACKTRACE"] {
         config.program.envs.push((var.into(), Some("0".into())));
     }
-    config.stderr_filter(r"loc: Location \{[^}]*\}", "loc: $$LOCATION");
+    config.stderr_filter(r"Multi-async-test-error at /^(.*?)\: /", "$LOCATION");
 
     config.with_args(args);
     config
