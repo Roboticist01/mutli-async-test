@@ -43,6 +43,9 @@ const POTENTIAL_EXECUTORS: &[(&str, &dyn Fn(ItemFn) -> TokenStream)] = &[
 /// ```
 #[proc_macro_attribute]
 pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream) -> proc_macro::TokenStream {
+    #[cfg(not(any(feature = "tokio", feature = "smol", feature = "pollster")))]
+    panic!("Every runtime was configured out! Please enable the features for some.");
+    
     let input = parse_macro_input!(input as ItemFn);
     assert!(input.sig.asyncness.is_some(), "Can only test async functions on async executors!");
 
@@ -64,7 +67,7 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
     }
 
 
-    assert!(!executors.is_empty(), "You have tried to test with every executor disabled. Perhaps you forgot to enable some?");
+    assert!(!executors.is_empty(), "You have tried to test with every executor disabled. Perhaps you forgot to enable some after creating [package.metadata.multi-async-test.executors]?");
 
     let mut funcs = Vec::with_capacity(executors.len());
     for executor in executors.iter() {

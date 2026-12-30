@@ -4,7 +4,7 @@ error: custom attribute panicked
 4 | #[multi_test]
   | ^^^^^^^^^^^^^
   |
-  = help: message: You have tried to test with every executor disabled. Perhaps you forgot to enable some?
+  = help: message: You have tried to test with every executor disabled. Perhaps you forgot to enable some after creating [package.metadata.multi-async-test.executors]?
 
 error: aborting due to 1 previous error
 

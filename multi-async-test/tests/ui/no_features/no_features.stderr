@@ -4,7 +4,7 @@ error: custom attribute panicked
 3 | #[multi_test]
   | ^^^^^^^^^^^^^
   |
-  = help: message: You have tried to test with every executor disabled. Perhaps you forgot to enable some?
+  = help: message: Every runtime was configured out! Please enable the features for some.
 
 error: aborting due to 1 previous error
 
