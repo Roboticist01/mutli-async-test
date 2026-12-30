@@ -21,3 +21,13 @@ pollster = { version = "1.0.3", features = ["macro"], optional = true }
 tokio = ["dep:tokio", "multi-async-test-proc-macro/tokio"]
 smol = ["dep:smol-macros", "dep:macro_rules_attribute", "multi-async-test-proc-macro/smol"]
 pollster = ["dep:pollster", "multi-async-test-proc-macro/pollster"]
+
+[dev-dependencies]
+ctrlc = "3.5.4"
+ui_test = "0.31.0"
+multi-async-test = {path = ".", features = ["tokio", "smol", "pollster"]}
+
+[[test]]
+name = "ui"
+harness = false
+path = "tests/ui_runner.rs"

@@ -1,0 +1,5 @@
+[package]
+name = "executor_not_string"
+
+[package.metadata.multi-async-test]
+executors = [1]

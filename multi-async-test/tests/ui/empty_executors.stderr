@@ -1,0 +1,10 @@
+error: custom attribute panicked
+ --> tests/ui/empty_executors.rs:4:1
+  |
+4 | #[multi_test]
+  | ^^^^^^^^^^^^^
+  |
+  = help: message: You have tried to test with every executor disabled. Perhaps you forgot to enable some?
+
+error: aborting due to 1 previous error
+

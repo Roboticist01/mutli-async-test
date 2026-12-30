@@ -1,0 +1,5 @@
+[package]
+name = "empty_executors"
+
+[package.metadata.multi-async-test]
+executors = []

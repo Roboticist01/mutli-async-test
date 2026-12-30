@@ -1,0 +1,10 @@
+error: custom attribute panicked
+ --> tests/ui/executor_not_enabled.rs:4:1
+  |
+4 | #[multi_test]
+  | ^^^^^^^^^^^^^
+  |
+  = help: message: Executor tokio does not exist! Did you spell it correctly?
+
+error: aborting due to 1 previous error
+

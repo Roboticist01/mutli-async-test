@@ -1,0 +1,10 @@
+error: custom attribute panicked
+ --> tests/ui/executor_not_string.rs:4:1
+  |
+4 | #[multi_test]
+  | ^^^^^^^^^^^^^
+  |
+  = help: message: Failed to parse executors!: Error { msg: "Failed to parse executor `1` as a string", backtrace: <disabled>, loc: $LOCATION }
+
+error: aborting due to 1 previous error
+

@@ -1,0 +1,10 @@
+error: custom attribute panicked
+ --> tests/ui/not_async.rs:3:1
+  |
+3 | #[multi_test]
+  | ^^^^^^^^^^^^^
+  |
+  = help: message: Can only test async functions on async executors!
+
+error: aborting due to 1 previous error
+

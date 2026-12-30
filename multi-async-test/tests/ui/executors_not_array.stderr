@@ -1,0 +1,10 @@
+error: custom attribute panicked
+ --> tests/ui/executors_not_array.rs:4:1
+  |
+4 | #[multi_test]
+  | ^^^^^^^^^^^^^
+  |
+  = help: message: Failed to parse executors!: Error { msg: "Failed to parse executors as a list!", backtrace: <disabled>, loc: $LOCATION }
+
+error: aborting due to 1 previous error
+

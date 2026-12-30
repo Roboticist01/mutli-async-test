@@ -1,0 +1,5 @@
+[package]
+name = "executor_not_enabled"
+
+[package.metadata.multi-async-test]
+executors = ["tokio"]

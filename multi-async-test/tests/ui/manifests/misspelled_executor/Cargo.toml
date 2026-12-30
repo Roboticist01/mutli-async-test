@@ -1,0 +1,5 @@
+[package]
+name = "misspelled_executor"
+
+[package.metadata.multi-async-test]
+executors = ["tokoi"]

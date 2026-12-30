@@ -1,0 +1,5 @@
+[package]
+name = "executors_not_array"
+
+[package.metadata.multi-async-test]
+executors = "tokio"
