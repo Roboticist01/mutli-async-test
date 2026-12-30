@@ -2,12 +2,32 @@
 #![warn(missing_docs)]
 
 extern crate proc_macro;
+
+use std::backtrace::Backtrace;
+use std::fmt::{write, Formatter};
+use std::fmt::Display;
+use std::panic::Location;
 use proc_macro2::TokenStream;
 
 use quote::quote;
 use syn::{parse_macro_input, ItemFn};
+use std::path::PathBuf;
+
+const POTENTIAL_EXECUTORS: &[(&str, &dyn Fn(ItemFn) -> TokenStream)] = &[
+    #[cfg(feature = "tokio")]
+    ("tokio", &get_tokio),
+    #[cfg(feature = "smol")]
+    ("smol", &get_smol),
+    #[cfg(feature = "pollster")]
+    ("pollster",&get_pollster)
+];
 
 /// Run the annotated async function across each executor enabled in the crate features
+/// # Configuring:
+/// Cargo features can be used to select which executors are enabaled and compiled. By default,
+/// all executors configured in with Cargo will run. If it is desired to no run all configured
+/// executors, the `[package.metadata.multi-async-test]` in `Cargo.toml` may be set to an array of strings
+/// representing the desired executors, with the same name as the cargo features
 /// # Example:
 /// ```
 /// # extern crate multi_async_test;
@@ -26,14 +46,23 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
     let input = parse_macro_input!(input as ItemFn);
     assert!(input.sig.asyncness.is_some(), "Can only test async functions on async executors!");
 
-    let executors: &[&dyn Fn(ItemFn) -> TokenStream] = &[
-        #[cfg(feature = "tokio")]
-        &get_tokio,
-        #[cfg(feature = "smol")]
-        &get_smol,
-        #[cfg(feature = "pollster")]
-        &get_pollster
-    ];
+    let mut executors = Vec::with_capacity(POTENTIAL_EXECUTORS.len());
+
+    if let Some(configured_executors) = get_executors().expect("Failed to parse executors!") {
+        'config: for configured in configured_executors {
+            for candidate in POTENTIAL_EXECUTORS.iter() {
+                if configured == candidate.0 {
+                    executors.push(candidate.1);
+                    continue 'config;
+                }
+            }
+            panic!("Executor {} does not exist! Did you spell it correctly?", configured)
+        }
+    }
+    else {
+        executors.extend(POTENTIAL_EXECUTORS.iter().map(|(_name, executor)| {executor}))
+    }
+
 
     assert!(!executors.is_empty(), "You have tried to test with every executor disabled. Perhaps you forgot to enable some?");
 
@@ -42,10 +71,69 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
         funcs.push(executor(input.clone()));
     }
 
+    let manifest_path_buf = get_manifest().expect("Failed to get manifest");
+    let manifest_path = manifest_path_buf.to_str().expect("Path to manifest must be UTF-8!");
+
     quote! {
+        const _: &'static str = include_str!(#manifest_path);
+
         #(#funcs)
         *
     }.into()
+}
+
+#[derive(Debug)]
+struct Error{
+    msg: String,
+    backtrace: Backtrace,
+    loc: &'static Location<'static>
+}
+
+impl Error {
+    #[track_caller]
+    pub fn from_msg(msg: String) -> Self {
+        let backtrace = std::backtrace::Backtrace::capture();
+        let loc = std::panic::Location::caller();
+        Self { msg, backtrace, loc }
+    }
+}
+
+impl Display for Error {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write(f, format_args!("Multi-async-test-error at {}: {}\nBacktrace:\n{}",self.loc,self.msg,self.backtrace))
+    }
+}
+
+impl<T> From<T> for Error where T: std::error::Error {
+    fn from(source: T) -> Self {
+        Self::from_msg(source.to_string())
+    }
+}
+
+
+fn get_manifest() -> Result<PathBuf, Error> {
+    Ok(PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?).join("Cargo.toml"))
+}
+
+fn get_executors() -> Result<Option<Vec<String>>, Error> {
+    let manifest_path = get_manifest()?;
+    let content = std::fs::read_to_string(&manifest_path).expect("Failed to read Cargo.toml");
+    let parsed: toml::Table = toml::from_str(&content).expect("Cargo.toml must parse for Cargo to run proc-macros");
+    if let Some(package) = parsed.get("package")
+        && let Some(metadata) = package.get("metadata")
+        && let Some(pkg) = metadata.get("multi-async-test")
+        && let Some(executors) = pkg.get("executors")
+    {
+        let array = executors.as_array().ok_or_else(||{Error::from_msg("Failed to parse executors as a list!".to_string())})?;
+        let mut res = Vec::with_capacity(array.len());
+        for value in array {
+            res.push(value.as_str().ok_or_else(|| {Error::from_msg(format!("Failed to parse executor `{}` as a string",value))})?.to_string());
+        }
+        Ok(Some(res))
+    }
+    else {
+        Ok(None)
+    }
 }
 
 #[allow(unused, reason="This function is unused when all executors are disabled")]

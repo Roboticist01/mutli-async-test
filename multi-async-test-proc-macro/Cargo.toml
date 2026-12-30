@@ -13,6 +13,7 @@ doctest = false  #Tests exist over at multi-async-test
 quote = "1"
 proc-macro2 = "1.0"
 syn = { version = "3.0.10", features = ["full"] }
+toml = "1.2.3"
 
 [features]
 "tokio" = []
