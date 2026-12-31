@@ -1,6 +1,6 @@
 [package]
 name = "multi-async-test-proc-macro"
-version = "0.1.0"
+version = "0.1.1"
 description = "Internal crate for multi-async-test, you want that instead"
 edition = "2024"
 license = "MIT OR Apache-2.0"

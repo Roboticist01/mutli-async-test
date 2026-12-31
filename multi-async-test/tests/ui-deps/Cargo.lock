@@ -203,7 +203,7 @@ checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
 
 [[package]]
 name = "multi-async-test"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "macro_rules_attribute",
  "multi-async-test-proc-macro",
@@ -214,7 +214,7 @@ dependencies = [
 
 [[package]]
 name = "multi-async-test-proc-macro"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
