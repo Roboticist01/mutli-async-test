@@ -1,0 +1,8 @@
+error: Unknown executor: 'doesn't exist'
+ --> tests/ui/all_features/nonexistent_executor.rs:3:36
+  |
+3 | #[multi_test(executors = ("tokio", "doesn't exist"))]
+  |                                    ^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+

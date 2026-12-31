@@ -8,6 +8,11 @@ async fn executor() {
     assert_eq!(get_true().await, true);
 }
 
+#[multi_test(executors = ("tokio", "smol"))]
+async fn attribute_configured() {
+    assert_eq!(get_true().await, true);
+}
+
 #[cfg(false)]
 #[multi_test]
 async fn never_executes() {
