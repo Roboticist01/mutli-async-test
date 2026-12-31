@@ -67,7 +67,7 @@ def ensure_label(label):
     labels = json.loads(run.stdout)
 
     for cur_label in labels:
-        if cur_label == label:
+        if cur_label["name"] == label:
             return
 
     subprocess.run(["gh", "label", "create", label], check=True)
