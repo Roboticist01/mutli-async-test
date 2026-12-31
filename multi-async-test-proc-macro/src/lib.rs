@@ -9,8 +9,10 @@ use std::fmt::Display;
 use proc_macro2::TokenStream;
 
 use quote::quote;
-use syn::{parse_macro_input, ItemFn};
+use syn::{parse_macro_input, ItemFn, LitStr, parenthesized, Token};
 use std::path::PathBuf;
+use syn::parse::ParseBuffer;
+use syn::punctuated::Punctuated;
 
 const POTENTIAL_EXECUTORS: &[(&str, &dyn Fn(ItemFn) -> TokenStream)] = &[
     #[cfg(feature = "tokio")]
@@ -27,9 +29,12 @@ const POTENTIAL_EXECUTORS: &[(&str, &dyn Fn(ItemFn) -> TokenStream)] = &[
 /// all executors configured in with Cargo will run. If it is desired to no run all configured
 /// executors, the `[package.metadata.multi-async-test]` in `Cargo.toml` may be set to an array of strings
 /// representing the desired executors, with the same name as the cargo features
+///
+/// If you need more precise configuration than is afforded by `Cargo.toml`, you may also
+/// specify the executors argument, which must be a parenthesis-enclosed comma-delimited list of executors
+/// Only executors enabled in `Cargo.toml` may be specified. If `[package.metadata.multi-async-test]` isn't set, every executor configured in may be specified
 /// # Example:
 /// ```
-/// # extern crate multi_async_test;
 /// use multi_async_test::multi_test;
 /// async fn get_true() -> bool {
 ///     true
@@ -39,14 +44,52 @@ const POTENTIAL_EXECUTORS: &[(&str, &dyn Fn(ItemFn) -> TokenStream)] = &[
 /// async fn executor() {
 ///     assert_eq!(get_true().await, true);
 /// }
+///
+/// #[multi_test(executors = ("tokio",))]
+/// async fn only_on_tokio() {
+///   assert_eq!(get_true().await, true);
+/// }
+///
 /// ```
 #[proc_macro_attribute]
-pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream) -> proc_macro::TokenStream {
+pub fn multi_test(args: proc_macro::TokenStream, input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     #[cfg(not(any(feature = "tokio", feature = "smol", feature = "pollster")))]
     panic!("Every runtime was configured out! Please enable the features for some.");
-    
-    let input = parse_macro_input!(input as ItemFn);
-    assert!(input.sig.asyncness.is_some(), "Can only test async functions on async executors!");
+
+    let in_fn = parse_macro_input!(input as ItemFn);
+    assert!(in_fn.sig.asyncness.is_some(), "Can only test async functions on async executors!");
+
+    let mut executors: Vec<LitStr> = Vec::new();
+    let mut got_executors = false;
+    let arg_parser = syn::meta::parser(|meta| {
+        if meta.path.is_ident("executors") {
+            if got_executors {
+                return Err(meta.error("executors must not be specified more than once"))
+            }
+            got_executors = true;
+            let input = meta.value()?;
+            let content: ParseBuffer;
+            parenthesized!(content in input);
+            let punctuated = Punctuated::<LitStr, Token![,]>::parse_terminated(&content)?;
+
+            for lit in  punctuated{
+                let name = lit.value();
+                if !POTENTIAL_EXECUTORS.iter().any(|(exec, _)| *exec == name) {
+                    return Err(syn::Error::new(
+                        lit.span(),
+                        format!("Unknown executor: '{}'",name),
+                    ));
+                }
+                executors.push(lit);
+            }
+            Ok(())
+        }
+        else {
+            Err(meta.error("Unknown argument"))
+        }
+    });
+
+    parse_macro_input!(args with arg_parser);
 
     let mut executors = Vec::with_capacity(POTENTIAL_EXECUTORS.len());
 
@@ -70,7 +113,7 @@ pub fn multi_test(_args: proc_macro::TokenStream, input: proc_macro::TokenStream
 
     let mut funcs = Vec::with_capacity(executors.len());
     for executor in executors.iter() {
-        funcs.push(executor(input.clone()));
+        funcs.push(executor(in_fn.clone()));
     }
 
     let manifest_path_buf = get_manifest().expect("Failed to get manifest");

@@ -1,0 +1,8 @@
+error: executors must not be specified more than once
+ --> tests/ui/all_features/multiple_executor_arrays.rs:3:48
+  |
+3 | #[multi_test(executors = ("tokio","pollster"), executors = ("smol"))]
+  |                                                ^^^^^^^^^
+
+error: aborting due to 1 previous error
+
