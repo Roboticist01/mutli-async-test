@@ -1,0 +1,25 @@
+name: PR Commit Validation & Tagging
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  pull-requests: write
+  contents: read
+  issues: write #We need this to create labels
+
+jobs:
+  validate-pr-title:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+      - name: Validate Commits & Tag PRs
+        run: python .github/workflows/commit-check.py
